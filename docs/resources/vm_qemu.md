@@ -50,6 +50,9 @@ variable `ciuser`, `cipassword`, `ipconfig0`, `ipconfig1`, `ipconfig2`, `ipconfi
 `ipconfig6`, `ipconfig7`, `ipconfig8`, `ipconfig9`, `ipconfig10`, `ipconfig11`, `ipconfig12`, `ipconfig13`,
 `ipconfig14`,`ipconfig15`, `searchdomain`, `nameserver` and `sshkeys`.
 
+These settings are passed to the guest through a cloud-init disk, so the VM needs a disk of type `cloudinit` on an `ide`,
+`sata` or `scsi` slot. When cloud-init settings are configured without a cloud-init disk, the provider shows a warning.
+
 For more information, see the [Cloud-init guide](../guides/cloud_init.md).
 
 ## Provision through PXE Network Boot
