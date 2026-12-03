@@ -511,6 +511,7 @@ func resourceVmQemuCreate(ctx context.Context, d *schema.ResourceData, meta inte
 	if diags.HasError() {
 		return diags
 	}
+	diags = append(diags, cloudinit.WarningNoDisk(d, disk.HasCloudInit(config.Disks))...)
 	config.Networks, tmpDiags = network.SDK(d)
 	diags = append(diags, tmpDiags...)
 	if tmpDiags.HasError() {
@@ -770,6 +771,7 @@ func resourceVmQemuUpdate(ctx context.Context, d *schema.ResourceData, meta inte
 	if diags.HasError() {
 		return diags
 	}
+	diags = append(diags, cloudinit.WarningNoDisk(d, disk.HasCloudInit(config.Disks))...)
 	config.Networks, tmpDiags = network.SDK(d)
 	diags = append(diags, tmpDiags...)
 	if tmpDiags.HasError() {

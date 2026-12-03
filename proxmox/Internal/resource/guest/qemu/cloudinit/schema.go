@@ -32,6 +32,24 @@ const (
 	prefixNetworkConfig = "ipconfig"
 )
 
+var networkConfigKeys = []string{
+	RootNetworkConfig0,
+	RootNetworkConfig1,
+	RootNetworkConfig2,
+	RootNetworkConfig3,
+	RootNetworkConfig4,
+	RootNetworkConfig5,
+	RootNetworkConfig6,
+	RootNetworkConfig7,
+	RootNetworkConfig8,
+	RootNetworkConfig9,
+	RootNetworkConfig10,
+	RootNetworkConfig11,
+	RootNetworkConfig12,
+	RootNetworkConfig13,
+	RootNetworkConfig14,
+	RootNetworkConfig15}
+
 func SchemaCiCustom() *schema.Schema {
 	return &schema.Schema{
 		Type:     schema.TypeString,
