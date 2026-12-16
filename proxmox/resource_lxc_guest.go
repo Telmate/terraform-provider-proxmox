@@ -2,6 +2,7 @@ package proxmox
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	pveSDK "github.com/Telmate/proxmox-api-go/proxmox"
@@ -178,6 +179,11 @@ func resourceLxcGuestCreate(ctx context.Context, d *schema.ResourceData, meta an
 				Severity: diag.Error})
 		}
 	} else {
+		if password.SDK(d) == nil && strings.TrimSpace(d.Get(ssh_public_keys.Root).(string)) == "" {
+			return append(diags, diag.Diagnostic{
+				Summary:  "one of " + password.Root + " or " + ssh_public_keys.Root + " is required to create a container",
+				Severity: diag.Error})
+		}
 		config.Node = &targetNode
 		config.CreateOptions = &pveSDK.LxcCreateOptions{
 			OsTemplate:    template.SDK(d),
