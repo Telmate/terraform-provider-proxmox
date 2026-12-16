@@ -62,7 +62,7 @@ resource "proxmox_lxc_guest" "minimal-example" {
 | `network`           | `array` |                          | Network interfaces configured as individual array items, see [Network Reference](#network-reference).
 | `networks`          | `nested`|                          | Network interfaces configured as nested sub items, see [Networks Reference](#networks-reference).
 | `os`                | `string`|                          | **Computed**: The name of the OS inside the guest.
-| `password`          | `string`|                          | **Forces Recreation**, **Sensitive**: The password of the root user inside the guest container.
+| `password`          | `string`|                          | **Forces Recreation**, **Sensitive**: The password of the root user inside the guest container. Optional when `ssh_public_keys` is set.
 | `pool`              | `string`|                          | The name of the pool the guest container should be a member of.
 | `power_state`       | `string`| `"running"`              | Power state of the guest, can be `"running"` or `"stopped"`.
 | `privileged`        | `bool`  |                          | **Forces Recreation**: If the guest is privileged or unprivileged. Can only be `true` or unset. Mutually exclusive with `unprivileged`.
