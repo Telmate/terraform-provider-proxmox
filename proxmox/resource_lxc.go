@@ -521,7 +521,8 @@ func resourceLxcCreate(ctx context.Context, d *schema.ResourceData, meta interfa
 	var vmr *pveSDK.VmRef
 	if d.Get("clone").(string) != "" { // Clone
 		var sourceVmr *pveSDK.VmRef
-		sourceVmr, err = guestGetSourceVmr(ctx, clientNew.Guest, pveSDK.GuestName(d.Get("clone").(string)), 0, targetNode, pveSDK.GuestLxc, "clone", "clone_id")
+		cloneName, cloneID := lxcCloneSource(d.Get("clone").(string))
+		sourceVmr, err = guestGetSourceVmr(ctx, clientNew.Guest, cloneName, cloneID, targetNode, pveSDK.GuestLxc, "clone", "clone_id")
 		if err != nil {
 			return append(diags, diag.FromErr(err)...)
 		}
@@ -967,6 +968,15 @@ pools:
 	// d.Set("ssh_public_keys", config.SSHPublicKeys)
 
 	return nil
+}
+
+// lxcCloneSource interprets the `clone` field, which is documented as the vmid of the
+// container to clone. A numeric value is treated as a guest ID, anything else as a guest name.
+func lxcCloneSource(clone string) (pveSDK.GuestName, pveSDK.GuestID) {
+	if id, err := strconv.ParseUint(clone, 10, 32); err == nil && id != 0 {
+		return "", pveSDK.GuestID(id)
+	}
+	return pveSDK.GuestName(clone), 0
 }
 
 func resourceLxcDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
