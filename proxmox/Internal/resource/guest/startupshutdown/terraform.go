@@ -15,7 +15,9 @@ func Terraform(config *pveSDK.StartupAndShutdown, d *schema.ResourceData) {
 		terraformLegacy(config, d)
 		return
 	}
-	terraform(config, d)
+	if config != nil {
+		terraform(config, d)
+	}
 }
 
 func terraform(config *pveSDK.StartupAndShutdown, d *schema.ResourceData) {
