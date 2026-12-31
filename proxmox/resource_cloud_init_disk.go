@@ -11,6 +11,7 @@ import (
 	pveSDK "github.com/Telmate/proxmox-api-go/proxmox"
 	"github.com/kdomanski/iso9660"
 
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
@@ -21,9 +22,10 @@ const (
 
 func resourceCloudInitDisk() *schema.Resource {
 	return &schema.Resource{
-		CreateContext: resourceCloudInitDiskCreate,
-		ReadContext:   resourceCloudInitDiskRead,
-		DeleteContext: resourceCloudInitDiskDelete,
+		CreateContext:                  resourceCloudInitDiskCreate,
+		ReadContext:                    resourceCloudInitDiskRead,
+		DeleteContext:                  resourceCloudInitDiskDelete,
+		ValidateRawResourceConfigFuncs: []schema.ValidateRawResourceConfigFunc{validateCloudInitDiskData},
 		Schema: map[string]*schema.Schema{
 			"name": {
 				Type:     schema.TypeString,
@@ -71,6 +73,24 @@ func resourceCloudInitDisk() *schema.Resource {
 				ForceNew: true,
 			},
 		},
+	}
+}
+
+// validateCloudInitDiskData warns when a file cloud-init requires would be left out of the ISO.
+func validateCloudInitDiskData(_ context.Context, req schema.ValidateResourceConfigFuncRequest, resp *schema.ValidateResourceConfigFuncResponse) {
+	if req.RawConfig.IsNull() || !req.RawConfig.IsKnown() {
+		return
+	}
+	for _, key := range []string{"user_data", "meta_data"} {
+		value := req.RawConfig.GetAttr(key)
+		if value.IsNull() || (value.IsKnown() && value.AsString() == "") {
+			resp.Diagnostics = append(resp.Diagnostics, diag.Diagnostic{
+				Severity:      diag.Warning,
+				Summary:       key + " is not set",
+				Detail:        "cloud-init ignores the disk unless both user_data and meta_data are set.",
+				AttributePath: cty.GetAttrPath(key),
+			})
+		}
 	}
 }
 
